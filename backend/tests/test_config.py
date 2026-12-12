@@ -54,3 +54,22 @@ def test_settings_neon_url_exposes_ssl_connect_args(monkeypatch: pytest.MonkeyPa
     assert settings.database_url.startswith("postgresql+asyncpg://")
     assert "sslmode" not in settings.database_url
     assert settings.database_connect_args == {"ssl": True}
+
+
+def test_production_refuses_default_ingestion_secret(monkeypatch):
+    import pytest
+
+    from app.config import Settings
+
+    monkeypatch.setenv("RENDER", "true")
+    monkeypatch.delenv("INGESTION_SECRET", raising=False)
+    with pytest.raises(ValueError, match="INGESTION_SECRET"):
+        Settings(database_url="postgresql://u:p@localhost/db", _env_file=None)
+
+
+def test_production_accepts_custom_ingestion_secret(monkeypatch):
+    from app.config import Settings
+
+    monkeypatch.setenv("RENDER", "true")
+    s = Settings(database_url="postgresql://u:p@localhost/db", ingestion_secret="s3cret", _env_file=None)
+    assert s.ingestion_secret == "s3cret"

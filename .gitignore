@@ -21,3 +21,4 @@ frontend/dist/
 # Build
 dist/
 build/
+*.tsbuildinfo

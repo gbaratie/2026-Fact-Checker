@@ -1,3 +1,4 @@
+import hmac
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, Header, HTTPException, Query, status
@@ -58,7 +59,7 @@ router = APIRouter()
 
 
 def require_ingestion_secret(x_ingestion_secret: str = Header(...)) -> None:
-    if x_ingestion_secret != settings.ingestion_secret:
+    if not hmac.compare_digest(x_ingestion_secret.encode(), settings.ingestion_secret.encode()):
         raise HTTPException(status_code=403, detail="Secret invalide")
 
 

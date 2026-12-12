@@ -1,3 +1,4 @@
+import os
 from typing import Any
 from urllib.parse import parse_qsl, urlencode, urlparse, urlunparse
 
@@ -108,6 +109,13 @@ class Settings(BaseSettings):
                 "(ex. postgresql://... ou postgresql+asyncpg://...)."
             )
         return value
+
+    @model_validator(mode="after")
+    def require_ingestion_secret_in_production(self) -> "Settings":
+        # Render définit RENDER=true : en production, le secret par défaut est refusé.
+        if os.getenv("RENDER") and self.ingestion_secret in ("", "dev-secret"):
+            raise ValueError("INGESTION_SECRET manquant : définis-le dans les variables Render.")
+        return self
 
     @model_validator(mode="after")
     def normalize_database(self) -> "Settings":
